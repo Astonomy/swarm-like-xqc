@@ -1,0 +1,11 @@
+{
+  "engine.py": {"build": 0},
+  "foundry.py": {"material": 1, "key": 4, "linear": 1, "empty": 2, "area": 7, "point": 6, "stage": 2},
+  "convoy.py": {"build": 1},
+  "crown.py": {"build": 2},
+  "core.py": {"build": 1},
+  "icecap.py": {"basin": 2, "district": 2, "fleet": 2, "sheet": 6, "n3": 3},
+  "rupture.py": {"build": 1},
+  "exhaust.py": {"weather": 3, "blowdown": 1, "vapor": 3, "puff": 9, "column": 9, "plasma_shader": 2},
+  "stratosphere.py": {"build": 1}
+}

@@ -1,0 +1,46 @@
+# Local engines, the upstream Strata checkout, weights and model packs
+/.runtime/
+/models/
+/experiment/cli/
+*.gguf
+*.safetensors
+*.bin
+*.exe
+*.dll
+*.tgz
+*.zip
+*.part
+
+# User settings, auth material, prompts and live runs
+.codex/
+.env
+.env.*
+*.key
+*.pem
+auth.json
+*.jsonl
+*.log
+/experiment/batch-native/
+qwen_tasks/
+
+# External style references and local renders
+/experiment/style-reference.*
+*.mp4
+!/results/C/engine.mp4
+*.blend*
+!/results/C/engine.blend
+frames/
+preview/
+*.png
+
+# Development files
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/
+node_modules/
+Thumbs.db
+.DS_Store

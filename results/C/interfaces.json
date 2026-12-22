@@ -1,0 +1,12 @@
+{
+  "kit.py":{"palette":0,"surface":5,"empty":3,"key":4,"light":6,"linear":1},
+  "citadel.py":{"build":2},
+  "glacier.py":{"build":2},
+  "freight.py":{"build":2},
+  "reactor.py":{"build":2},
+  "district.py":{"build":2},
+  "exhaust.py":{"build":2},
+  "sky.py":{"build":2,"vapour":1},
+  "cinema.py":{"build":2},
+  "engine.py":{"main":0}
+}

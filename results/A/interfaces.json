@@ -1,0 +1,12 @@
+{
+  "engine.py": {"settings": 0, "photography": 0, "build": 0},
+  "forge.py": {"section": 1, "obj": 4, "copy_mesh": 5, "keys": 5, "light": 8, "move": 3, "turn": 4, "size": 2, "polar": 3},
+  "palette.py": {"material": 1, "build": 0, "lit": 3},
+  "basin.py": {"land": 0, "cities": 0, "railways": 0, "value": 2, "ridges": 2},
+  "transport.py": {"convoy": 0},
+  "crown.py": {"distant": 0, "cap_low": 0, "vanes_low": 0, "assemble": 0, "gantry": 0, "lock": 0},
+  "vault.py": {"build": 0},
+  "rupture.py": {"pack": 0, "valves": 0, "thrust_lock": 0},
+  "weather.py": {"materials": 0, "nozzle": 0, "flame": 0, "powder": 0, "spindrift": 0, "vents": 0, "ignition": 0, "burst": 2, "cloud_bank": 3, "sparks": 8},
+  "stratos.py": {"build": 0, "squadron": 1}
+}

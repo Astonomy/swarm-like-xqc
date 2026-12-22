@@ -1,0 +1,51 @@
+{
+  "task_sha256": "8ccad199f1e966de54c6426ab560a286828340b1d0f4b9122731fe7a256ee908",
+  "style_sha256": "4f45173e8c7d53685aa9b7108fc68c7fca07be3065d2b8d903dfd828e3e066f7",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "check": {
+    "project": "engine.blend",
+    "blender": "5.3.0",
+    "camera": "Survey",
+    "engine": "CYCLES",
+    "objects": 431,
+    "meshes": 214,
+    "materials": 51,
+    "collections": 9,
+    "lights": 18,
+    "missing": [],
+    "unpacked": [],
+    "size": [
+      1920,
+      1080
+    ],
+    "frames": [
+      1,
+      288,
+      1
+    ],
+    "fps": 24.0,
+    "actions": 384,
+    "markers": {
+      "Convoy": 1,
+      "Lift": 45,
+      "Induction": 91,
+      "Aperture": 131,
+      "Rupture": 171,
+      "Ascent": 213
+    }
+  },
+  "video": {
+    "codec_name": "h264",
+    "width": 1920,
+    "height": 1080,
+    "avg_frame_rate": "24/1",
+    "duration": "12.000000",
+    "nb_read_frames": "288"
+  },
+  "sha256": {
+    "engine.mp4": "e3fefacbb195b5bc9764bbe741c87d3732b8414a32046ba55e22e46655140606",
+    "engine.blend": "8c82f0a433d9611718be8ca14a044bcc288efe6895a3b4924e35974281360275",
+    "final-contact.jpg": "e8eea3eef73aec5fd987599a8299e60098fe61ff464d172e176250c2975f2749"
+  }
+}
