@@ -1,40 +1,59 @@
 # swarm-like-xqc
 
-用 Codex 原生多 Agent 调度本地 Qwen4，让云端 Astra 负责规划与验收，本地模型负责实现和自检。项目在一台 8 GiB 显存的 Windows 笔记本上，用同一个 Blender 动画任务对照了三种分工方式。
+![TL;DR · 同一项 Blender 任务，C 组相对 B 组的 API 等价费用低 39.7%，首轮耗时为 2.46 倍](assets/tldr.svg)
 
-**这次结果是 C 组比纯云端协作节省 39.7% 的 API 等价费用，但耗时达到它的 2.46 倍。** 单 Agent 在这次首轮对照中费用最低，原生云端协作最快。本地模型能接手部分工作，单卡排队和长时间推理抵消了部分收益。
+**TL;DR · 用本地 Qwen4 替换 Codex 的云端子 Agent，能省钱吗？** 在这次 12 秒科幻短片任务中，首轮 API 等价费用从 8.62 美元降到 5.20 美元，省了 **3.42 美元**，但多等了 **约 35 分钟**。三组中，单 Agent 最省钱，原生 Codex Swarm 最快。
 
-[观看或下载 C 组成片](results/C/engine.mp4) · [可编辑 Blender 工程](results/C/engine.blend) · [逐轮数据](results/usage.csv) · [Worker 明细](results/workers.csv) · [工程与媒体校验](results/metadata.json)
+[使用方法](#使用方法) · [逐轮数据](results/usage.csv) · [Worker 明细](results/workers.csv) · [任务书](experiment/brief.md) · [上游来源](#上游来源与致谢)
 
-![C 组最终成片的八个画面，依次展示车队、吊装、冠环合拢、反应堆、喷口、冰裂与集群点火](results/C/final-contact.jpg)
+## 实验结果
 
-## 实验设计
+| 分组 | 首轮用时 | 子 Agent | 6.3 Astra Token | 云端总 Token | 本地 Qwen4 Token | API 等价费用 |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **A** · Codex 单 Agent | 26:30 | 0 | 3,009,856 | 3,009,856 | 0 | **$4.002** |
+| **B** · Codex Swarm | **23:57** | 3 | 6,006,954 | 7,964,768 | 0 | $8.622 |
+| **C** · Codex + Qwen4 | 58:55 | 7 | 6,189,431 | 6,189,431 | 1,478,979 | $5.201 |
 
-[任务书](experiment/brief.md)要求制作一部 12 秒的原创硬科幻短片，在冰封星球上建造并启动九座行星发动机。任务涵盖机械结构、工业城区、车队、地下能源、冰川与云层，以及从吊装到点火的动画。交付目标为自包含的 Blender 工程、建模源码和 1920 × 1080、24 fps 的无声动画。
+**实测机器**　机械革命翼龙 15 Pro · Ryzen 7 8845H（8 核 16 线程） · RTX 4060 Laptop（8 GiB） · 32 GiB DDR5-5600
 
-| 组别 | 首轮策略 | 交付源码 |
-| --- | --- | --- |
-| A · Codex | 关闭子 Agent，主模型独立完成 | [A 首轮提交](results/A/) |
-| B · Codex Swarm | Astra 自主选择子模型和分工。实际使用 6.3 Astra、6.2 Astra 和 6.2 Sol | [B 首轮提交](results/B/) |
-| C · Codex + Qwen4 | Astra 通过 Codex 原生子线程委派，本地 Strata 在同一块 GPU 上串行推理 | [C 复核定稿](results/C/) |
+<details>
+<summary>查看系统、驱动、推理与渲染配置</summary>
 
-三组主模型均为 `gpt-6.3-astra`，推理强度为 `high`。初始工作区、任务、八帧写实参考图和首轮 3,600 秒预算相同。每组使用独立的 Codex 会话和目录，先读[离线 API 速查](experiment/API.md)，仅编写源码并静态检查。全部提交后才进入 Blender 验证。模型工作期间禁止启动 Blender，C 组同时监测 WSL 和 Docker。调度由 Astra 自主决定，没有固定委派比例。
+| 项目 | 本次配置 |
+| --- | --- |
+| 主机与存储 | MECHREVO Yilong15Pro Series GM5HG0A · 2 × 16 GiB 内存 · YMTC PC411 1 TB NVMe SSD |
+| 操作系统 | Windows Server 2025 Standard Evaluation x64 · 24H2 · 26100.33158 |
+| NVIDIA | GeForce RTX 4060 Laptop GPU · 驱动 617.42 · nvidia-smi 报告 CUDA UMD 13.4 |
+| 运行环境 | Python 3.12.12 · uv 0.11.7 · Codex CLI 0.179.0 |
+| 云端主模型 | 三组均为 `gpt-6.3-astra` · `high` · 首轮限时 60 分钟 |
+| C 组本地推理 | Strata 0.2.34 · Qwen4-35B-A3B Q3_K · 131,072 Token 窗口 · INT8 KV · 显存驻留 20,480 Token · MTP 3 · 预填充批量 2,048 · 单并发 |
+| 三组渲染 | Blender 5.3.0 · Cycles OptiX · 自适应采样上限 16 · OpenImageDenoise · FFmpeg H.264 |
 
-本仓库保留 2026 年 12 月的最终有效实验。A、B 使用封存的首轮记录，C 使用 128K 配置重测。**只有 C 组完成了视觉复核和正式渲染**，因此下表只比较三组首轮，不给三组画质排名。每组只有一次有效首轮，不能据此推断其他任务的平均表现。
+</details>
 
-## 首轮结果
+### 三组成片 · 同一个冰封星球，三种拍法
 
-| 组别 | 用时 | 子线程 | 6.3 Astra Token | 全部云端 Token | Qwen4 Token | API 等价费用 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 26 分 30 秒 | 0 | 3,009,856 | 3,009,856 | 0 | $4.002 |
-| B | 23 分 57 秒 | 3 | 6,006,954 | 7,964,768 | 0 | $8.622 |
-| C | 58 分 55 秒 | 7 | 6,189,431 | 6,189,431 | 1,478,979 | $5.201 |
+| A · 界潮 | B · 子午线 | C · Frostline |
+| :---: | :---: | :---: |
+| [![A 组完整动画预览](assets/A.webp)](results/A/engine.mp4) | [![B 组完整动画预览](assets/B.webp)](results/B/engine.mp4) | [![C 组完整动画预览](assets/C.webp)](results/C/engine.mp4) |
+| [↓ 1080p 原片](https://github.com/Astonomy/swarm-like-xqc/raw/refs/heads/main/results/A/engine.mp4) · [源码](results/A/) | [↓ 1080p 原片](https://github.com/Astonomy/swarm-like-xqc/raw/refs/heads/main/results/B/engine.mp4) · [源码](results/B/) | [↓ 1080p 原片](https://github.com/Astonomy/swarm-like-xqc/raw/refs/heads/main/results/C/engine.mp4) · [源码](results/C/) · [工程](results/C/engine.blend) |
 
-相对 A，C 首轮费用高 30.0%，耗时为 A 的 2.22 倍。B 的云端总量还包括 Astra 选用的其他型号。C 的 Qwen4 Token 单列。时间包含工具执行、子线程等待和调度，独立启动服务、离线验证和渲染另计。
+三列均为 12 秒循环预览。原片为 **1920 × 1080 · 24 fps · 288 帧**，由 Blender 5.3 Cycles OptiX 渲染。A、B 直接使用首轮封存源码，C 使用一次视觉复核后的定稿。**表格只计首轮，C 的复核与三组的渲染均未计入。** 每组一次有效首轮，画质留给读者比较。
 
-费用按[项目冻结价表](experiment/pricing.py)估算，基于实验时的 [OpenAI API 价格页](https://developers.openai.com/api/docs/pricing)，按响应区分未缓存输入、缓存读取、缓存写入和输出。推理已含在输出中。等价费用不代表订阅账单，本地推理的电费、硬件成本未计入。
+<details>
+<summary><strong>实验条件与费用口径</strong></summary>
 
-## C 组实际发生了什么
+三组独立完成[冰封星球行星推进工程](experiment/brief.md)。从工程车队、冠环吊装、地下送能，到喷口展开、冰层开裂和集群点火，模型自主设计分镜、几何、材质、灯光和动画。
+
+- **共同条件**　主模型均为 `gpt-6.3-astra`，推理强度为 `high`，工作区、八帧风格参考、任务书和 3,600 秒首轮预算相同。各组在独立目录串行执行，先读[离线 API 速查](experiment/API.md)。模型只编写源码并静态检查。所有首轮完成后才启动 Blender。
+- **分工**　A 关闭委派。B 由 Astra 自选线程和模型，实际使用 6.3 Astra、6.2 Astra 和 6.2 Sol。C 由 Astra 设计接口与验收条件，原生子线程调用 Strata 上的 Qwen4-35B-A3B Q3_K，单 GPU 串行推理。主模型自主调度，没有固定委派比例。
+- **数据**　A、B 采用封存的首轮记录，C 使用 128K 窗口重测。首轮时间包括工具与等待，格式为分、秒。Astra Token 已包含在云端总数内。相对 A，C 首轮费用高 30.0%，耗时为 A 的 2.22 倍。
+- **费用**　采用[实验冻结价表](experiment/pricing.py)，参照 [OpenAI API 价格页](https://developers.openai.com/api/docs/pricing)，分别计入未缓存输入、缓存读取、缓存写入和输出。推理已计入输出。估算不代表订阅账单，未计本地电费与硬件折旧。
+
+</details>
+
+<details>
+<summary><strong>C 组复盘 · 为什么 7 个本地 Worker 没有更快？</strong></summary>
 
 | 阶段 | 用时 | Astra 输入 | Astra 输出 | Qwen4 输入 | Qwen4 输出 | API 等价费用 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -46,13 +65,16 @@
 - **实际用量**　有效两轮共 14 个本地子线程。Astra 共 9,171,102 Token，输入缓存命中约 96.5%。Qwen4 完成响应共 2,077,387 Token，其中输出的 102,568 Token 用于推理，占 80.9%。含推理时本地输出占两模型输出的 72.6%，双方都扣除推理后为 36.4%。这两个比例都不能代表最终代码贡献。
 - **等待与速度**　129 次本地请求中 116 次完成，13 次连接中断。完成响应与引擎记录匹配后，加权解码速度为 64.2 Token/s。单次最长服务前间隔约 687 秒，包含排队、客户端处理与重试。多个线程的等待会重叠。一次连接中断前引擎还生成了 27,591 Token，未计入完成响应。
 - **上下文**　完成请求中最大输入 63,662、最大输出 43,300、单请求输入输出合计峰值 63,817，分别取各项最大值。没有记录到因上下文或输出上限造成的截断。128K 解决了这次任务的容量问题，单 GPU 上的长推理仍会拖延其他 Worker。
-- **异常与计时**　一次复核因监测到短暂的 WSL 进程而作废，从同一份首轮提交重新执行。有效两轮隔离检查通过。计入作废尝试后，模型与工具共耗时 1 小时 19 分 35 秒，API 等价费用约 $8.89。正式渲染在第 123 帧后遇到系统重启，核验工程和已有帧后从第 124 帧续渲。首轮开始至成片验证共 2 小时 46 分 05 秒，含中断与恢复。
+- **异常与计时**　一次复核因监测到短暂的 WSL 进程而作废，从同一份首轮提交重新执行。有效两轮隔离检查通过。计入作废尝试后，模型与工具共耗时 1 小时 19 分 35 秒，API 等价费用约 $8.89。C 组正式渲染在第 123 帧后遇到系统重启，核验工程和已有帧后从第 124 帧续渲。首轮开始至成片验证共 2 小时 46 分 05 秒，含中断与恢复。
 
-最终工程包含 431 个物体、214 个网格、51 种材质和 6 个镜头标记。288 帧连续，H.264 成片已完整解码。终场能辨认九座发动机，云雾降低了远景对比度，冰裂在全景中不够突出。公开版工程已清除本机用户目录记录，重新打开后的场景检查与原工程一致。
+C 组最终工程包含 431 个物体、214 个网格、51 种材质和 6 个镜头标记。288 帧连续，H.264 成片已完整解码。终场能辨认九座发动机，云雾降低了远景对比度，冰裂在全景中不够突出。公开版工程已清除本机用户目录记录，重新打开后的场景检查与原工程一致。
 
 下一轮最值得验证的是让 Worker 先交付能单独检查的小补丁，减少同一时刻等待 GPU 的任务，并在长时间没有文件变化时让 Astra 重新分配。现有数据不足以证明进一步扩大窗口会降低费用。
 
-## 实现边界
+</details>
+
+<details>
+<summary><strong>实现原理 · Codex 原生子线程如何接入 Strata</strong></summary>
 
 ```mermaid
 flowchart TD
@@ -73,7 +95,9 @@ flowchart TD
 
 C 组用 `model="qwen4"`、`reasoning_effort="low"` 和 `fork_turns="none"` 建立子线程。为避免重复转发历史和图像，主模型先写入 `qwen_tasks/<task_name>.md`，Worker 依据任务名读取任务书并写入自己的文件。[策略提示](experiment/strategy.py)引导分工，[静态检查器](experiment/check_modules.py)和[评测控制器](experiment/batch_pipeline.py)负责检查、封存、资源隔离与渲染。失败时最多追加两轮，每轮 900 秒。Astra 可在跨模块阻塞或临近截止时直接修复。
 
-## 运行
+</details>
+
+## 使用方法
 
 ### 1. 只检查发布结果
 
@@ -87,11 +111,11 @@ uv run --locked --offline python -m unittest -v test_native_swarm test_film_pipe
 uv run --locked --offline python verify_results.py
 ```
 
-可直接打开 `results/C/engine.blend`，或播放 `results/C/engine.mp4`。三组的 `engine.py` 需要在 Blender 的 Python 环境运行。只做静态检查时无需执行场景。
+三组原片都在 `results/<组别>/engine.mp4`。可用 Blender 5.3 打开 [C 组可编辑工程](results/C/engine.blend)。三组的 `engine.py` 需要在 Blender 的 Python 环境运行。只做静态检查时无需执行场景。
 
 ### 2. 部署本地模型并使用原生子线程
 
-实测环境为 Windows x64、Python 3.12、RTX 4060 Laptop 8 GiB、32 GiB 系统内存、支持 CUDA 13 的 NVIDIA 驱动。需要 `curl.exe`、足够的模型与临时分片空间，以及可使用目标模型的 Codex 账号。CLI 与引擎安装器均校验固定 SHA-256。
+以下命令适用于 Windows x64 和支持 CUDA 13 的 NVIDIA 驱动。需要 `curl.exe`、足够的模型与临时分片空间，以及可使用目标模型的 Codex 账号。CLI 与引擎安装器均校验固定 SHA-256。
 
 ```powershell
 uv run --locked install_codex.py
@@ -128,14 +152,32 @@ ffmpeg -v error -i "行星发动机+太空电梯.mp4" -vf "fps=1,select='eq(n,4)
 在另一 PowerShell 窗口运行 `.\experiment\observe_batch.ps1` 记录短时进程。然后任选一种模式运行。
 
 ```powershell
-# 复现实验范围，三组独立首轮，仅对 C 组做视觉复核与正式渲染
+# 三组各跑一次首轮，随后只对 C 组执行复核与渲染。如需从封存源码直接渲染，见下方第 4 步
 uv run --locked --offline python experiment/batch_pipeline.py --finish-c-only
 
-# 或者在另一个干净克隆中，对三组全部复核并制作并排成片
+# 若需要三组都经过复核，在另一个干净克隆中改用以下命令
 uv run --locked --offline python experiment/batch_pipeline.py
 ```
 
 `uv --offline` 只控制依赖解析，云端 Codex 仍需联网。运行产物在 `experiment/batch-native/`，包含提交清单、用量、审核记录和媒体。已有提交会按哈希复用。断点续渲使用 `--render-only`。请勿将原始 CLI 日志、认证文件和模型缓存提交到仓库。
+
+### 4. 从已发布的 A、B 源码重新渲染
+
+只需本地 Blender、FFmpeg、ffprobe 与第 1 步安装的依赖，无需调用模型。先关闭 Strata 引擎和其他 Blender 进程，再从仓库根目录执行。每组使用独立的输出副本，正式渲染会持续占用 GPU。
+
+```powershell
+$env:BLENDER_EXE = "D:\Blender\blender.exe"
+foreach ($arm in "A", "B") {
+    $dest = ".runtime/replay/$arm"
+    if (Test-Path $dest) { throw "Output folder already exists: $dest" }
+    New-Item -ItemType Directory -Path $dest -Force | Out-Null
+    Copy-Item "results/$arm/*.py", "results/$arm/interfaces.json" -Destination $dest
+    uv run --locked --offline python -c "import sys; from pathlib import Path; sys.path.insert(0,'experiment'); import film_media as m; p=Path(sys.argv[1]); sys.exit(0 if m.build(p) and m.preview(p) and m.render(p) else 1)" $dest
+    if ($LASTEXITCODE) { throw "Render failed: $arm" }
+}
+```
+
+场景脚本会由 Blender 执行。每组输出目录包含 `engine.blend`、预览和 `engine.mp4`。发布版的文件哈希与视频参数见 [metadata.json](results/metadata.json)。
 
 ## 上游来源与致谢
 

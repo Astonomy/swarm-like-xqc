@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="240" viewBox="0 0 1120 240" role="img" aria-labelledby="title desc">
+  <title id="title">TL;DR · Codex Swarm vs. Codex + Qwen4</title>
+  <desc id="desc">First pass, C versus B. Estimated API cost fell 39.7 percent. Time to submission rose to 2.46 times as long.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".7">
+      <stop stop-color="#08121f"/><stop offset=".65" stop-color="#102436"/><stop offset="1" stop-color="#183a51"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".15" y1="0" x2=".8" y2=".65">
+      <stop stop-color="#bcfcfc"/><stop offset=".11" stop-color="#55b6c9"/><stop offset=".42" stop-color="#245574"/><stop offset="1" stop-color="#091a2d"/>
+    </linearGradient>
+    <linearGradient id="tail" x2="0" y2="1">
+      <stop stop-color="#5af5ff" stop-opacity=".03"/><stop offset=".8" stop-color="#6befff" stop-opacity=".7"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="1120" height="240" rx="18"/></clipPath>
+    <clipPath id="globe"><circle cx="995" cy="288" r="190"/></clipPath>
+    <g id="jet">
+      <path d="M-6 0L-12 -145H12L6 0Z" fill="url(#tail)" opacity=".45"/>
+      <path d="M-1.8 0L-3 -145H3L1.8 0Z" fill="url(#tail)"/>
+      <path d="M-16 23L-10 16L-6 0H6L10 16L16 23Z" fill="#122f48" stroke="#65b5c9"/>
+      <path d="M-5 2H5" stroke="#ffca84" stroke-width="3"/>
+    </g>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1120" height="240" fill="url(#sky)"/>
+    <g fill="none" stroke="#8bdbed" opacity=".23">
+      <circle cx="995" cy="288" r="215"/>
+      <circle cx="995" cy="288" r="241" stroke-dasharray="2 9"/>
+      <circle cx="995" cy="288" r="276"/>
+      <path d="M724 30H1082M761 13V198M1063 47V198" opacity=".4"/>
+    </g>
+    <g fill="#daffff"><circle cx="792" cy="58" r="1.5"/><circle cx="738" cy="138" r="1"/><circle cx="857" cy="24" r="1"/><circle cx="1090" cy="76" r="1.5"/><circle cx="1040" cy="34" r="1"/><circle cx="701" cy="90" r="1"/></g>
+    <circle cx="995" cy="288" r="194" fill="#6ee9fa" opacity=".2"/>
+    <circle cx="995" cy="288" r="190" fill="url(#ice)" stroke="#91f5ff" stroke-width="3"/>
+    <g clip-path="url(#globe)" fill="none" stroke="#cdfeff" opacity=".28" transform="rotate(-23 995 288)">
+      <ellipse cx="995" cy="288" rx="100" ry="190"/>
+      <ellipse cx="995" cy="288" rx="156" ry="190"/>
+      <path d="M995 98V440M770 115Q960 186 1210 115M770 158Q960 236 1210 158M770 212Q960 279 1210 212"/>
+      <path d="M861 241L862 167L914 162L958 191L1012 143L1034 176L1097 164L1125 208L1076 211L1044 250L975 244Z" fill="#85c9db" opacity=".45"/>
+    </g>
+    <use href="#jet" transform="translate(852 133) rotate(-41) scale(.68)"/>
+    <use href="#jet" transform="translate(928 91) rotate(-19)"/>
+    <use href="#jet" transform="translate(1016 85) rotate(6) scale(.63)"/>
+    <use href="#jet" transform="translate(1085 109) rotate(27) scale(.82)"/>
+    <path d="M658 269Q890 116 1155 208" stroke="#feae70" stroke-width="1.5" fill="none"/>
+    <circle cx="824" cy="193" r="4" fill="#ffb17a"/>
+    <g font-family="ui-monospace,Consolas,monospace" font-size="17" font-weight="bold" letter-spacing="1.5">
+      <rect x="36" y="28" width="96" height="32" rx="6" fill="#79f2df"/>
+      <text x="84" y="50" text-anchor="middle" fill="#091c2e">TL;DR</text>
+      <text x="151" y="50" fill="#cae4f1">CODEX + QWEN4 VS. CODEX SWARM</text>
+      <text x="42" y="195" fill="#b2ccda">API COST</text>
+      <text x="374" y="195" fill="#b2ccda">TIME TO SUBMIT</text>
+    </g>
+    <path d="M330 90V200" stroke="#365069"/>
+    <g font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="700" font-size="79" letter-spacing="-3">
+      <text x="35" y="158" fill="#79f2df">−39.7%</text>
+      <text x="368" y="158" fill="#ffb17a">2.46×</text>
+    </g>
+  </g>
+</svg>

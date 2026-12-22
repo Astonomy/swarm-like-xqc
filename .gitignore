@@ -26,6 +26,8 @@ qwen_tasks/
 # External style references and local renders
 /experiment/style-reference.*
 *.mp4
+!/results/A/engine.mp4
+!/results/B/engine.mp4
 !/results/C/engine.mp4
 *.blend*
 !/results/C/engine.blend

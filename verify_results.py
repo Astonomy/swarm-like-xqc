@@ -26,7 +26,7 @@ def main():
         errors = check(RESULTS / arm)
         require(not errors, f"{arm}: {errors}")
     for name, expected in meta["sha256"].items():
-        with (RESULTS / "C" / name).open("rb") as f:
+        with (ROOT / name).open("rb") as f:
             require(hashlib.file_digest(f, "sha256").hexdigest() == expected, name)
     brief = (ROOT / "experiment/brief.md").read_text(encoding="utf8")
     require(hashlib.sha256(brief.encode()).hexdigest() == meta["task_sha256"], "Task changed")
